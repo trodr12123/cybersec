@@ -1,0 +1,39 @@
+START
+
+INPUT: message, key, nonce
+
+# We'll convert strings to lists of byte values (ASCII codes basically)
+msg_list = list of byte values from message
+key_list = list of byte values from key
+nonce_list = list of byte values from nonce   # might need to standardize size later?
+
+# Seed will drive our pseudo-randomness
+seed = sum of key_list + sum of nonce_list    # Note: might tweak this later for better entropy
+
+encrypted = []  # store encrypted output here
+
+# Go through each character/byte in the message
+FOR i = 0 TO length of msg_list - 1 DO
+
+    # Basic PRNG step using a classic multiplier – may not be super secure
+    seed = (seed * 1103515245 + 12345) MOD 256
+
+    # Pick a keystream byte: include some of the key, the seed, and current index
+    key_index = i MOD length of key_list
+    stream_val = (seed + key_list[key_index] + i) MOD 256
+
+    # XOR the current byte with the stream
+    cipher_byte = msg_list[i] XOR stream_val
+
+    ADD cipher_byte TO encrypted
+
+    # Optional: print i, stream_val, cipher_byte (debugging)
+
+END FOR
+
+# Turn the encrypted list into some final format – hex string maybe?
+encrypted_msg = convert encrypted list to hex string (or keep as bytes)
+
+OUTPUT: encrypted_msg, nonce
+
+END
